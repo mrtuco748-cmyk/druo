@@ -26,8 +26,8 @@ export const CinemaActiveOverlay: React.FC<Props> = ({
     </button>
 
     {showGallery && (
-      <div className="cinema-gallery-overlay" onClick={() => setShowGallery(false)}>
-        <div className="cinema-gallery-dialog" onClick={(e) => e.stopPropagation()}>
+      <div className="cinema-gallery-overlay" role="dialog" aria-modal="true" onClick={() => setShowGallery(false)}>
+        <div className="cinema-gallery-dialog" role="document" onClick={(e) => e.stopPropagation()}>
           <div className="cinema-gallery-header">
             <span className="cinema-gallery-header-title">🍿 Cartelera de Películas</span>
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
@@ -50,7 +50,7 @@ export const CinemaActiveOverlay: React.FC<Props> = ({
           <div className="cinema-gallery-scroll">
             <CinemaGallery
               onSelectSource={(s) => { setShowGallery(false); onSelectSource?.(s); }}
-              onOpenSources={onOpenSources}
+              onOpenSources={() => { setShowGallery(false); onOpenSources(); }}
             />
           </div>
         </div>

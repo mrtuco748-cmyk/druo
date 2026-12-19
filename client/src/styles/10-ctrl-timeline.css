@@ -46,5 +46,5 @@
 .modal-backdrop {
   position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
   backdrop-filter: blur(6px); display: grid; place-items: center;
-  padding: 14px; z-index: 40;
+  padding: 14px; z-index: 65;
 }

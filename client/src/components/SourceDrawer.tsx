@@ -26,8 +26,8 @@ export const SourceDrawer: React.FC<Props> = ({
   if (!open) return null;
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+    <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={onClose}>
+      <div className="modal-card" role="document" onClick={(e) => e.stopPropagation()}>
         <header className="modal-head">
           <h3>☁️ Subir o elegir película</h3>
           <button type="button" className="icon-close" onClick={onClose}>✕</button>
