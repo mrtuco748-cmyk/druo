@@ -3,9 +3,11 @@
    ============================================================================ */
 
 /* Capa invisible que captura el clic en cualquier parte de la sala (también sobre iframes) */
+/* Usa alpha 0.012 en lugar de transparent para evitar falsos positivos de anti-clickjacking */
 .reaction-capture-layer {
   position: fixed; inset: 0; z-index: 55; cursor: crosshair;
-  touch-action: none; user-select: none; -webkit-user-select: none; background: transparent;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+  background: rgba(255, 133, 162, 0.012);
 }
 
 /* La barra superior queda por encima de la capa para poder cambiar/cancelar la reacción */
