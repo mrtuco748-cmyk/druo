@@ -1,10 +1,11 @@
 import React from 'react';
 import { ActivityId } from '../CuteHub';
 import {
-  IconBrush, IconCinema, IconCoffee, IconGamepad, IconHeart,
-  IconHome, IconMicOff, IconMicOn, IconSliders, IconSparkle,
-  IconStar, IconWheel,
+  IconBrush, IconCinema, IconCoffee, IconGamepad,
+  IconHome, IconMicOff, IconMicOn, IconSliders, IconWheel,
 } from '../KawaiiIcons';
+import { ReactionBar } from '../reactions/ReactionBar';
+import { ReactionControls } from '../reactions/types';
 
 interface Props {
   activeActivity: ActivityId;
@@ -12,8 +13,9 @@ interface Props {
   hasOtherPeer: boolean;
   micOn: boolean;
   showMenu: boolean;
+  reactions: ReactionControls;
+  compactReactions?: boolean;
   onSelectActivity: (act: ActivityId) => void;
-  onReact: (emoji: string) => void;
   onToggleMic: () => void;
   onToggleMenu: () => void;
 }
@@ -29,7 +31,7 @@ const TABS: { id: ActivityId; render: () => React.ReactNode }[] = [
 
 export const TopBar: React.FC<Props> = ({
   activeActivity, wsOnline, hasOtherPeer, micOn, showMenu,
-  onSelectActivity, onReact, onToggleMic, onToggleMenu,
+  reactions, compactReactions = false, onSelectActivity, onToggleMic, onToggleMenu,
 }) => (
   <header className="theater-topbar kawaii-topbar">
     <div className="brand-cluster">
@@ -48,11 +50,7 @@ export const TopBar: React.FC<Props> = ({
     </div>
 
     <div className="action-cluster">
-      <div className="react-bar kawaii-react-bar">
-        <button type="button" className="react-btn" onClick={() => onReact('♥')} aria-label="Heart"><IconHeart size={18} /></button>
-        <button type="button" className="react-btn" onClick={() => onReact('✦')} aria-label="Sparkle"><IconSparkle size={18} /></button>
-        <button type="button" className="react-btn" onClick={() => onReact('★')} aria-label="Star"><IconStar size={18} /></button>
-      </div>
+      <ReactionBar controls={reactions} compact={compactReactions} />
       <button type="button" className={`top-btn quick-mic-btn ${micOn ? '' : 'is-off'}`} onClick={onToggleMic} aria-label="Microphone">
         {micOn ? <IconMicOn size={19} /> : <IconMicOff size={19} />}
       </button>

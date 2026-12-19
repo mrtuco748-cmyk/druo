@@ -1,0 +1,73 @@
+/* ============================================================================
+   SISTEMA DE REACCIONES: emoji armado + clic en pantalla + personalización
+   ============================================================================ */
+
+/* Capa invisible que captura el clic en cualquier parte de la sala (también sobre iframes) */
+.reaction-capture-layer {
+  position: fixed; inset: 0; z-index: 55; cursor: crosshair;
+  touch-action: none; user-select: none; -webkit-user-select: none; background: transparent;
+}
+
+/* La barra superior queda por encima de la capa para poder cambiar/cancelar la reacción */
+.theater-shell.reaction-armed .theater-topbar { z-index: 70 !important; }
+.theater-shell.reaction-armed { cursor: crosshair; }
+.reaction-armed .theater-topbar button { cursor: pointer; }
+
+/* ---------------- Barra de reacciones (topbar escritorio) ---------------- */
+.reaction-bar { position: relative; }
+
+.reaction-emoji-btn {
+  position: relative; line-height: 1; font-size: 1.12rem;
+  transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.reaction-emoji-glyph {
+  display: inline-flex; align-items: center; justify-content: center;
+  line-height: 1; pointer-events: none;
+}
+
+.reaction-bar-inline .reaction-emoji-btn:hover { transform: scale(1.14) translateY(-1px); }
+
+.reaction-bar-inline .reaction-emoji-btn.armed {
+  background: linear-gradient(135deg, #e0537c, #ff85a2) !important;
+  color: #fff !important; transform: scale(1.1);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18), 0 0 16px rgba(255, 133, 162, 0.6);
+}
+
+.reaction-edit-btn {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #f4b8d0; background: transparent;
+  transition: background 0.16s ease, transform 0.16s ease, color 0.16s ease;
+}
+
+.reaction-edit-btn:hover, .reaction-edit-btn.active {
+  background: #3d1c33 !important; color: #fff; transform: scale(1.08);
+}
+
+/* ---------------- Botón compacto (topbar móvil) ---------------- */
+.reaction-compact-btn {
+  position: relative; width: 34px; height: 34px; padding: 0; border: none; border-radius: 50%;
+  background: #281322; color: #ffd6e5;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  transition: background 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.reaction-compact-btn.armed {
+  background: linear-gradient(135deg, #e0537c, #ff85a2); color: #fff;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18), 0 0 16px rgba(255, 133, 162, 0.6);
+}
+
+.reaction-compact-emoji { font-size: 1.12rem; line-height: 1; pointer-events: none; }
+
+.reaction-compact-ping {
+  position: absolute; top: 1px; right: 1px; width: 9px; height: 9px; border-radius: 50%;
+  background: #fff6a8; box-shadow: 0 0 0 2px rgba(224, 83, 124, 0.9);
+  animation: reactionPing 1.2s ease-in-out infinite;
+}
+
+@keyframes reactionPing {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.75; }
+}

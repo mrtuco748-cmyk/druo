@@ -27,10 +27,11 @@ export function useRoomConnection(st: AppState) {
 
   const unlockAllAudio = () => { resumeSharedAudioContext(); st.setMovieAudioBlocked(false); st.setVoiceAudioBlocked(false); };
 
-  const spawnReaction = (emoji: string) => {
+  const spawnReaction = (emoji: string, x = 0.82, y = 0.8) => {
     const id = Date.now() + Math.random();
-    st.setFloatingReacts((p) => [...p, { id, emoji }]);
-    setTimeout(() => st.setFloatingReacts((p) => p.filter((r) => r.id !== id)), 2600);
+    const drift = Math.round(Math.random() * 56 - 28);
+    st.setFloatingReacts((p) => [...p, { id, emoji, x, y, drift }]);
+    setTimeout(() => st.setFloatingReacts((p) => p.filter((r) => r.id !== id)), 2800);
   };
 
   const enterTheater = async () => {

@@ -5,13 +5,14 @@ import { ActivityId, CuteHub } from '../CuteHub';
 import { DecisionWheel } from '../DecisionWheel';
 import { DrawingStudio } from '../DrawingStudio';
 import { RelaxRoom } from '../RelaxRoom';
+import { ReactionControls } from '../reactions/types';
 import { AppState } from './useAppState';
 
 interface Props {
   st: AppState;
   otherPeer: { id: string; name: string } | null;
   onSelectActivity: (act: ActivityId) => void;
-  onSendReaction: (em: string) => void;
+  reactions: ReactionControls;
   onEmitSync: (state: { playing: boolean; position: number; playlistIndex?: number }, reason: string) => void;
   onSelectLocalFile: (f: File, announce: boolean) => void;
   onSelectSource?: (src: any) => void;
@@ -19,13 +20,13 @@ interface Props {
 }
 
 export const ActivityStage: React.FC<Props> = ({
-  st, otherPeer, onSelectActivity, onSendReaction, onEmitSync, onSelectLocalFile, onSelectSource, onClearSource,
+  st, otherPeer, onSelectActivity, reactions, onEmitSync, onSelectLocalFile, onSelectSource, onClearSource,
 }) => {
   if (st.activeActivity === 'hub') {
     return (
       <CuteHub
         myName={st.myName} peerName={otherPeer?.name} hasMovieLoaded={!!st.source}
-        movieTitle={st.source?.title} onSelectActivity={onSelectActivity} onSendReaction={onSendReaction}
+        movieTitle={st.source?.title} onSelectActivity={onSelectActivity} reactions={reactions}
       />
     );
   }

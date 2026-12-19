@@ -1,0 +1,79 @@
+/* ---------------- Panel de personalización de reacciones ---------------- */
+.reaction-picker-panel {
+  position: absolute; top: calc(100% + 10px); right: 0;
+  width: min(286px, calc(100vw - 16px)); max-height: min(440px, calc(100dvh - 84px));
+  overflow-y: auto; background: rgba(38, 18, 32, 0.98);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border-radius: 22px; padding: 13px; display: flex; flex-direction: column; gap: 9px;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.75); z-index: 40;
+  animation: reactionPanelIn 0.16s ease-out;
+}
+
+.reaction-picker-panel.is-hub {
+  left: 50%; right: auto; top: calc(100% + 12px); transform: translateX(-50%);
+  width: min(300px, calc(100vw - 24px)); transform-origin: top center; z-index: 45;
+  animation-name: reactionPanelInHub;
+}
+
+.reaction-picker-panel.is-compact {
+  position: fixed; top: 50px; right: 8px; left: auto;
+  width: min(304px, calc(100vw - 16px)); max-height: calc(100dvh - 62px); z-index: 130;
+}
+
+@keyframes reactionPanelIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes reactionPanelInHub {
+  from { opacity: 0; transform: translate(-50%, -6px) scale(0.97); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+.reaction-picker-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.reaction-picker-title { font-size: 0.86rem; font-weight: 800; color: #ffc2d9; letter-spacing: 0.01em; }
+.reaction-picker-help { margin: 0; font-size: 0.7rem; line-height: 1.35; color: #d9a8c0; }
+
+.reaction-quick-row {
+  display: flex; flex-wrap: wrap; gap: 6px; padding: 7px;
+  border-radius: 16px; background: rgba(255, 255, 255, 0.05);
+}
+
+.reaction-quick-btn {
+  width: 36px; height: 36px; border: none; border-radius: 50%; background: #33182b;
+  font-size: 1.2rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: transform 0.14s ease, background 0.14s ease;
+}
+.reaction-quick-btn:hover { transform: scale(1.12); background: #4a2038; }
+.reaction-quick-btn.active {
+  background: linear-gradient(135deg, #e0537c, #ff85a2);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18), 0 0 14px rgba(255, 133, 162, 0.55);
+  transform: scale(1.08);
+}
+
+.reaction-picker-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+
+.reaction-picker-cell {
+  height: 33px; padding: 0; border: none; border-radius: 11px; background: #2b1424;
+  font-size: 1.08rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: transform 0.13s ease, background 0.13s ease, opacity 0.13s ease;
+}
+.reaction-picker-cell:hover:not(:disabled) { transform: scale(1.12); background: #43203a; }
+.reaction-picker-cell.active { background: #4a2038; box-shadow: inset 0 0 0 1.5px #ff85a2; transform: scale(1.05); }
+.reaction-picker-cell:disabled { opacity: 0.32; cursor: default; }
+
+.reaction-custom-form { display: flex; gap: 6px; }
+.reaction-custom-form input {
+  flex: 1; min-width: 0; height: 34px; padding: 0 10px; border: none; border-radius: 11px;
+  background: #2b1424; color: #ffe3ef; font-size: 0.8rem; outline: none;
+}
+.reaction-custom-form input::placeholder { color: #b9839d; }
+.reaction-custom-form input:focus { box-shadow: 0 0 0 2px rgba(224, 83, 124, 0.75); }
+
+.reaction-custom-add {
+  width: 34px; height: 34px; border: none; border-radius: 11px; background: #e0537c; color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; flex-shrink: 0; transition: transform 0.14s ease, opacity 0.14s ease;
+}
+.reaction-custom-add:hover:not(:disabled) { transform: scale(1.08); }
+.reaction-custom-add:disabled { opacity: 0.38; cursor: default; }

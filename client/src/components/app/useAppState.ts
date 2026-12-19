@@ -12,6 +12,7 @@ import { DrawEvent, DrawStroke } from '../DrawingCanvas';
 import { StudioBg, StudioEvent, StudioStroke } from '../DrawingStudio';
 import { DEFAULT_RELAX_STATE, RelaxState } from '../RelaxRoom';
 import { getOrCreateId, isMobileDevice } from './helpers';
+import { FloatingReact } from '../reactions/types';
 
 export function useAppState() {
   const [mobile, setMobile] = useState(() => isMobileDevice());
@@ -44,10 +45,7 @@ export function useAppState() {
   const [peerSpeaking, setPeerSpeaking] = useState(false);
   const [peerSpeakingNet, setPeerSpeakingNet] = useState(false);
   const [duckingEnabled, setDuckingEnabled] = useState(true);
-  const [peerVolume, setPeerVolume] = useState<number>(() => {
-    const saved = Number(localStorage.getItem('druo.peerVolume'));
-    return saved > 0 && saved <= 3.5 ? saved : 1.35;
-  });
+  const [peerVolume, setPeerVolume] = useState<number>(() => { const s = Number(localStorage.getItem('druo.peerVolume')); return s > 0 && s <= 3.5 ? s : 1.35; });
   const [peerMuted, setPeerMuted] = useState(false);
   const [waitOnBuffer, setWaitOnBuffer] = useState(true);
   const [peerBuffering, setPeerBuffering] = useState(false);
@@ -62,7 +60,7 @@ export function useAppState() {
   const [localFileUrl, setLocalFileUrl] = useState<string | null>(null);
   const [showSources, setShowSources] = useState(false);
   const [showQuality, setShowQuality] = useState(false);
-  const [floatingReacts, setFloatingReacts] = useState<{ id: number; emoji: string }[]>([]);
+  const [floatingReacts, setFloatingReacts] = useState<FloatingReact[]>([]);
   const [drawingActive, setDrawingActive] = useState(false);
   const [drawingColor, setDrawingColor] = useState('#ffcf6b');
   const [initialDrawings, setInitialDrawings] = useState<DrawStroke[]>([]);

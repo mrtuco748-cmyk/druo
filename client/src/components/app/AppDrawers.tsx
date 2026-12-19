@@ -34,7 +34,22 @@ export const AppDrawers: React.FC<Props> = ({ st, actions }) => (
       onOpenQuality={() => st.setShowQuality(true)} onToggleFullscreen={toggleDocumentFullscreen}
     />
     <div className="floating-reacts" aria-hidden>
-      {st.floatingReacts.map((r) => <span key={r.id} className="float-emoji">{r.emoji}</span>)}
+      {st.floatingReacts.map((r) => (
+        <span
+          key={r.id}
+          className="float-emoji"
+          style={{
+            left: `${r.x * 100}%`,
+            top: `${r.y * 100}%`,
+            '--dx1': `${r.drift * 0.55}px`,
+            '--dy1': '-58px',
+            '--dx2': `${r.drift}px`,
+            '--dy2': '-132px',
+          } as React.CSSProperties}
+        >
+          {r.emoji}
+        </span>
+      ))}
     </div>
     <SourceDrawer
       open={st.showSources} storageReady={st.storageReady} subs={st.subs}

@@ -1,26 +1,46 @@
-/* Reacciones flotantes */
+/* Reacciones flotantes: cada emoji nace donde se hizo clic (coordenadas normalizadas) */
 .floating-reacts {
   position: fixed;
-  bottom: 60px;
-  right: 26vw;
+  inset: 0;
   pointer-events: none;
-  z-index: 30;
+  overflow: hidden;
+  z-index: 60;
 }
 
 .float-emoji {
+  position: absolute;
   display: inline-block;
-  font-size: 2.1rem;
-  animation: riseFade 2.5s ease-out forwards;
+  font-size: clamp(2rem, 4.2vw, 3.1rem);
+  line-height: 1;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.4);
+  transform-origin: center center;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+  user-select: none;
+  animation: floatReact 2.8s cubic-bezier(0.22, 0.7, 0.3, 1) forwards;
 }
 
-@keyframes riseFade {
+@keyframes floatReact {
   0% {
-    transform: translateY(0) scale(0.8);
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.35);
+  }
+  12% {
     opacity: 1;
+    transform: translate(-50%, calc(-50% - 8px)) scale(1.28);
+  }
+  24% {
+    opacity: 1;
+    transform: translate(-50%, calc(-50% - 12px)) scale(1);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--dx1, 0px)), calc(-50% + var(--dy1, -58px))) scale(1.02);
   }
   100% {
-    transform: translateY(-170px) scale(1.35);
     opacity: 0;
+    transform: translate(calc(-50% + var(--dx2, 0px)), calc(-50% + var(--dy2, -132px))) scale(1.12);
   }
 }
 

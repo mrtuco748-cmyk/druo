@@ -1,6 +1,7 @@
 import React from 'react';
-import { IconHeart, IconSparkle, IconStar } from './KawaiiIcons';
 import { ActivityId, HUB_CARDS } from './hub/hubCards';
+import { HubReactionBar } from './reactions/ReactionBar';
+import { ReactionControls } from './reactions/types';
 
 export type { ActivityId };
 
@@ -10,25 +11,15 @@ interface Props {
   hasMovieLoaded: boolean;
   movieTitle?: string;
   onSelectActivity: (act: ActivityId) => void;
-  onSendReaction: (emoji: string) => void;
+  reactions: ReactionControls;
 }
 
-export const CuteHub: React.FC<Props> = ({ hasMovieLoaded, onSelectActivity, onSendReaction }) => {
+export const CuteHub: React.FC<Props> = ({ hasMovieLoaded, onSelectActivity, reactions }) => {
   return (
     <main className="cinema-stage cute-hub-stage">
       <div className="screen-bezel cute-hub-bezel kawaii-pastel-hub">
         <div className="kawaii-hub-inner">
-          <div className="kawaii-hub-reacts">
-            <button type="button" className="kawaii-react-circle pink" onClick={() => onSendReaction('♥')} aria-label="Heart">
-              <IconHeart size={22} />
-            </button>
-            <button type="button" className="kawaii-react-circle gold" onClick={() => onSendReaction('✦')} aria-label="Sparkle">
-              <IconSparkle size={22} />
-            </button>
-            <button type="button" className="kawaii-react-circle lavender" onClick={() => onSendReaction('★')} aria-label="Star">
-              <IconStar size={22} />
-            </button>
-          </div>
+          <HubReactionBar controls={reactions} />
 
           <div className="kawaii-cards-grid">
             {HUB_CARDS.map((c) => (

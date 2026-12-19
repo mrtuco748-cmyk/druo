@@ -4,7 +4,7 @@ import { AppState } from './useAppState';
 
 export function createSignalingMessageHandler(
   st: AppState,
-  spawnReaction: (emoji: string) => void,
+  spawnReaction: (emoji: string, x?: number, y?: number) => void,
   getSig: () => Signaling | null
 ) {
   return (m: any) => {
@@ -46,7 +46,13 @@ export function createSignalingMessageHandler(
     } else if (m.t === 'speaking') {
       st.setPeerSpeakingNet(!!m.value);
     } else if (m.t === 'react' && m.emoji) {
-      spawnReaction(m.emoji);
+      const x = Number(m.x);
+      const y = Number(m.y);
+      spawnReaction(
+        String(m.emoji),
+        Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : undefined,
+        Number.isFinite(y) ? Math.min(1, Math.max(0, y)) : undefined
+      );
     } else if (m.t === 'draw') {
       st.drawReceiverRef.current?.(m);
     } else if (m.t === 'activity' && m.activity) {
