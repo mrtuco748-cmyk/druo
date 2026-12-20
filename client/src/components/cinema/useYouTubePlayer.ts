@@ -8,7 +8,7 @@ interface Opts {
   suppressEventsUntil: React.MutableRefObject<number>;
   lastSeekAtRef: React.MutableRefObject<number>;
   currentPlaylistIdxRef: React.MutableRefObject<number>;
-  source: RoomSource | null; playback: PlaybackState; serverNow: () => number;
+  source: RoomSource | null; playback: PlaybackState; serverNow: () => number; ytKey?: number;
   setPlaylistIdx: (i: number) => void; setDuration: (d: number) => void;
   setCurrentPos: (p: number) => void; setIsPlaying: (b: boolean) => void;
   onEmitSync: (s: { playing: boolean; position: number; playlistIndex?: number }, reason: string) => void;
@@ -87,7 +87,7 @@ export function useYouTubePlayer(opts: Opts) {
       });
     });
     return () => { cancelled = true; };
-  }, [source?.kind, source?.listId || source?.id]);
+  }, [source?.kind, source?.listId || source?.id, opts.ytKey]);
 
   return { jumpToPlaylistIndex, reloadYouTube };
 }

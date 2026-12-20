@@ -37,11 +37,12 @@ interface Props {
 
 export const CinemaScreen: React.FC<Props> = (p) => {
   const [showGallery, setShowGallery] = useState(false);
+  const [ytKey, setYtKey] = useState(0);
   const st = useCinemaState(p.someoneSpeaking);
   const { resolvedUrl, trackBlobUrl } = useSourceResolver(p);
   const autoplay = useAutoplayUnlock({ ...st, playback: p.playback, onAutoplayBlockedChange: p.onAutoplayBlockedChange });
   const bufferedPct = useHlsPlayer({ ...st, ...p, ...autoplay, resolvedUrl });
-  const { jumpToPlaylistIndex, reloadYouTube } = useYouTubePlayer({ ...st, ...p });
+  const { jumpToPlaylistIndex } = useYouTubePlayer({ ...st, ...p, ytKey });
 
   useCinemaDucking({ ...st, ...p, resolvedUrl }); useCinemaSyncLoop({ ...st, ...p, ...autoplay, resolvedUrl, jumpToPlaylistIndex });
   useMovieAudioBooster({ videoRef: st.videoRef, audioBoost: st.audioBoost, resolvedUrl });
@@ -53,7 +54,7 @@ export const CinemaScreen: React.FC<Props> = (p) => {
       <div className="screen-bezel">
         {!p.source && <CinemaEmptyScreen onOpenSources={p.onOpenSources} onSelectSource={p.onSelectSource} />}
         {p.source?.kind === 'local' && !p.localFileUrl && <CinemaLocalPrompt title={p.source.title} onPickLocalFile={p.onPickLocalFile} />}
-        {p.source?.kind === 'youtube' && <div className="yt-wrap"><div ref={st.ytHostRef} className="yt-host" /></div>}
+        {p.source?.kind === 'youtube' && <div key={ytKey} className="yt-wrap"><div ref={st.ytHostRef} className="yt-host" /></div>}
         {p.source?.kind === 'embed' && p.source.url && <CinemaEmbedScreen url={p.source.url} />}
         {p.source && p.source.kind !== 'youtube' && p.source.kind !== 'embed' && (
           <CinemaVideoElement
@@ -88,7 +89,7 @@ export const CinemaScreen: React.FC<Props> = (p) => {
             onJumpPlaylist={(idx) => jumpToPlaylistIndex(idx, true)}
             onToggleMute={actions.toggleMute} onChangeVolume={st.setVolume} onToggleFullscreen={ui.toggleFullscreen}
             drawingActive={p.drawingActive} onToggleDrawing={p.onToggleDrawing}
-            audioBoost={st.audioBoost} onCycleBoost={st.cycleBoost} onReloadYouTube={p.source.kind === 'youtube' ? reloadYouTube : undefined}
+            audioBoost={st.audioBoost} onCycleBoost={st.cycleBoost} onReloadYouTube={p.source.kind === 'youtube' ? () => setYtKey((k) => k + 1) : undefined}
           />
         )}
       </div>
