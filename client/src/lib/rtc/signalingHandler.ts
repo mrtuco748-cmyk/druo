@@ -1,37 +1,39 @@
 // Manejo de colisiones de negociación y señalización SDP/ICE
 import { AUDIO_PRESETS, AudioPresetId } from '../quality';
+import { PeerCallState } from './peerState';
 import { mungeOpusSdp } from './sdpUtils';
 
 export interface SignalingContext {
   pc: RTCPeerConnection;
+  st: PeerCallState;
   polite: boolean;
-  makingOffer: boolean;
-  isSettingRemoteAnswerPending: boolean;
-  ignoreOffer: boolean;
-  pendingCandidates: RTCIceCandidateInit[];
   audioPreset: AudioPresetId;
   sendSignal: (d: any) => void;
   attachLocalTracks: () => Promise<void>;
-  onNegotiateNeeded: () => void;
 }
 
 export async function processSignalData(ctx: SignalingContext, data: any): Promise<void> {
-  const { pc } = ctx;
+  const { pc, st } = ctx;
   if (data.sdp) {
     await ctx.attachLocalTracks();
     const description = data.sdp as RTCSessionDescriptionInit;
-    const readyForOffer = !ctx.makingOffer && (pc.signalingState === 'stable' || ctx.isSettingRemoteAnswerPending);
+    if (description.type === 'answer' && pc.signalingState !== 'have-local-offer') return;
+
+    const readyForOffer = !st.makingOffer && (pc.signalingState === 'stable' || st.isSettingRemoteAnswerPending);
     const offerCollision = description.type === 'offer' && !readyForOffer;
 
-    ctx.ignoreOffer = !ctx.polite && offerCollision;
-    if (ctx.ignoreOffer) return;
+    st.ignoreOffer = !ctx.polite && offerCollision;
+    if (st.ignoreOffer) return;
 
-    ctx.isSettingRemoteAnswerPending = description.type === 'answer';
-    await pc.setRemoteDescription(description);
-    ctx.isSettingRemoteAnswerPending = false;
+    st.isSettingRemoteAnswerPending = description.type === 'answer';
+    try {
+      await pc.setRemoteDescription(description);
+    } finally {
+      st.isSettingRemoteAnswerPending = false;
+    }
 
-    while (ctx.pendingCandidates.length) {
-      const c = ctx.pendingCandidates.shift()!;
+    while (st.pendingCandidates.length) {
+      const c = st.pendingCandidates.shift()!;
       try { await pc.addIceCandidate(c); } catch {}
     }
 
@@ -49,10 +51,10 @@ export async function processSignalData(ctx: SignalingContext, data: any): Promi
       if (pc.remoteDescription && pc.remoteDescription.type) {
         await pc.addIceCandidate(data.candidate);
       } else {
-        ctx.pendingCandidates.push(data.candidate);
+        st.pendingCandidates.push(data.candidate);
       }
     } catch (e) {
-      if (!ctx.ignoreOffer) console.warn('[rtc] candidate err', e);
+      if (!st.ignoreOffer) console.warn('[rtc] candidate err', e);
     }
   }
 }

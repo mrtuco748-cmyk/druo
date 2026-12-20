@@ -36,10 +36,10 @@ export function createPeerConnection(opts: PcLifecycleOptions): RTCPeerConnectio
       iceDisconnectTimer = setTimeout(() => {
         if (pc.iceConnectionState === 'failed') opts.onIceRestart();
       }, delay);
-    } else if (st === 'disconnected') {
-      const delay = opts.polite() ? 7500 : 6000;
+    } else if (st === 'disconnected' || st === 'checking') {
+      const delay = st === 'checking' ? 9500 : (opts.polite() ? 7500 : 6000);
       iceDisconnectTimer = setTimeout(() => {
-        if (pc.iceConnectionState === 'disconnected' || pc.iceConnectionState === 'failed') {
+        if (pc.iceConnectionState === 'disconnected' || pc.iceConnectionState === 'failed' || pc.iceConnectionState === 'checking') {
           opts.onIceRestart();
         }
       }, delay);

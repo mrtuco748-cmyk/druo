@@ -75,9 +75,8 @@ export class PeerCall {
   private async negotiate(iceRestart = false) {
     if (!this.st.pc) return;
     await executeNegotiate({
-      pc: this.st.pc, remotePeerId: this.st.remotePeerId, makingOffer: this.st.makingOffer,
-      pendingNegotiate: this.st.pendingNegotiate, pendingIceRestart: this.st.pendingIceRestart,
-      audioPreset: this.audioPreset, sendSignal: this.sendSignal, attachLocalTracks: () => this.attachLocalTracks(),
+      st: this.st, audioPreset: this.audioPreset,
+      sendSignal: this.sendSignal, attachLocalTracks: () => this.attachLocalTracks(),
     }, iceRestart);
   }
 
@@ -85,10 +84,8 @@ export class PeerCall {
     if (from && this.st.remotePeerId !== from) await this.setRemotePeer(from, session);
     else if (session && this.st.remoteSession && session !== this.st.remoteSession) await this.setRemotePeer(from, session);
     await processSignalData({
-      pc: this.ensurePc(), polite: this.polite, makingOffer: this.st.makingOffer,
-      isSettingRemoteAnswerPending: this.st.isSettingRemoteAnswerPending, ignoreOffer: this.st.ignoreOffer,
-      pendingCandidates: this.st.pendingCandidates, audioPreset: this.audioPreset,
-      sendSignal: this.sendSignal, attachLocalTracks: () => this.attachLocalTracks(), onNegotiateNeeded: () => this.negotiate(),
+      pc: this.ensurePc(), st: this.st, polite: this.polite, audioPreset: this.audioPreset,
+      sendSignal: this.sendSignal, attachLocalTracks: () => this.attachLocalTracks(),
     }, data);
   }
 
