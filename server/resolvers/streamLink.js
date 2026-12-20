@@ -35,8 +35,12 @@ export async function streamLink(req, res, link, key = '') {
     }
     const ct = up.headers.get('content-type') || '';
     if (up.status >= 400 || (!key && ct.includes('text/html'))) {
-      res.writeHead(502, { 'Content-Type': 'text/plain' }).end('El host no devolvió un video (link privado o vencido)');
-      up.body?.cancel().catch(() => {});
+      const detail = key ? await up.text().catch(() => '') : '';
+      if (key) console.error('[stream B2]', up.status, detail.slice(0, 300));
+      else up.body?.cancel().catch(() => {});
+      res.writeHead(502, { 'Content-Type': 'text/plain' }).end(
+        key ? `Error B2 (${up.status}): ${detail.slice(0, 160) || 'fallo descarga'}` : 'El host no devolvió un video (link privado o vencido)'
+      );
       return;
     }
     const nameHint = (key || link).split('?')[0];
