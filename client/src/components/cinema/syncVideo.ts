@@ -20,34 +20,34 @@ export interface SyncVideoOpts {
 }
 
 export function syncVideoFrame(opts: SyncVideoOpts) {
-  const { v, playback, now, effVol, waitOnBuffer, peerBuffering, someoneSpeaking, lastSpeechAt } = opts;
+  const { v, playback, now, effVol, someoneSpeaking, lastSpeechAt } = opts;
   if (Math.abs(v.volume - effVol) > 0.015) { try { v.volume = effVol; } catch {} }
   if (effVol > 0 && v.muted && opts.hasUserInteractedRef.current) v.muted = false;
   opts.setCurrentPos(v.currentTime || 0);
   if (v.duration && Number.isFinite(v.duration)) opts.setDuration(v.duration);
-  if (v.seeking) return;
 
   const shouldPlay = playback.playing;
-  const dec = decideSync(v.currentTime || 0, { ...playback, playing: shouldPlay }, now);
-  const recentlySpoke = someoneSpeaking || Date.now() - lastSpeechAt < 2200;
-
-  if (dec.action === 'seek' && Date.now() - opts.lastSeekAtRef.current > 3500) {
-    opts.suppressEventsUntil.current = Date.now() + 1000;
-    opts.lastSeekAtRef.current = Date.now();
-    v.currentTime = dec.target;
-    if (v.playbackRate !== 1) v.playbackRate = 1;
-  } else if (dec.action === 'rate' && !recentlySpoke) {
-    if (Math.abs(v.playbackRate - dec.rate) > 0.01) v.playbackRate = dec.rate;
-  } else if (v.playbackRate !== 1) {
-    v.playbackRate = 1;
+  if (!v.seeking) {
+    const dec = decideSync(v.currentTime || 0, { ...playback, playing: shouldPlay }, now);
+    const recentlySpoke = someoneSpeaking || Date.now() - lastSpeechAt < 2200;
+    if (dec.action === 'seek' && Date.now() - opts.lastSeekAtRef.current > 3500) {
+      opts.suppressEventsUntil.current = Date.now() + 1000;
+      opts.lastSeekAtRef.current = Date.now();
+      v.currentTime = dec.target;
+      if (v.playbackRate !== 1) v.playbackRate = 1;
+    } else if (dec.action === 'rate' && !recentlySpoke) {
+      if (Math.abs(v.playbackRate - dec.rate) > 0.01) v.playbackRate = dec.rate;
+    } else if (v.playbackRate !== 1) {
+      v.playbackRate = 1;
+    }
   }
 
   if (shouldPlay && v.paused) {
     opts.suppressEventsUntil.current = Date.now() + 1000;
     v.play()
       .then(() => { opts.setAutoplayBlocked(false); opts.onAutoplayBlockedChange?.(false); })
-      .catch(() => {
-        if (!opts.hasUserInteractedRef.current && (v.currentTime || 0) < 0.5) {
+      .catch((err: any) => {
+        if (err?.name === 'NotAllowedError') {
           v.muted = true; v.play().catch(() => {});
           opts.setAutoplayBlocked(true); opts.onAutoplayBlockedChange?.(true);
         }

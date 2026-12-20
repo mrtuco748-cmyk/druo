@@ -20,6 +20,7 @@ export const CinemaVideoElement: React.FC<Props> = ({
     key={resolvedUrl || 'idle'}
     ref={videoRef}
     className={`cinema-video ${!resolvedUrl ? 'is-hidden' : ''}`}
+    preload="auto"
     playsInline
     // @ts-ignore
     webkit-playsinline="true"

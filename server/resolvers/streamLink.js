@@ -15,7 +15,15 @@ export async function streamLink(req, res, link, key = '') {
   const attempt = async (fresh) => {
     const url = key ? await signedPlayUrl(key) : await getDirectUrl(link, fresh);
     const headers = { 'User-Agent': UA };
-    if (req.headers.range) headers.Range = req.headers.range;
+    if (req.headers.range) {
+      const openRange = /^bytes=(\d+)-$/.exec(req.headers.range.trim());
+      if (openRange) {
+        const start = Number(openRange[1]);
+        headers.Range = `bytes=${start}-${start + 8 * 1024 * 1024 - 1}`;
+      } else {
+        headers.Range = req.headers.range;
+      }
+    }
     return fetch(url, { method: req.method === 'HEAD' ? 'HEAD' : 'GET', headers, redirect: 'follow', signal: ac.signal });
   };
 
