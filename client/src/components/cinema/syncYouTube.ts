@@ -19,14 +19,14 @@ export interface SyncYtOpts {
   jumpToPlaylistIndex: (idx: number, emit?: boolean) => void;
 }
 
-const ytWatch = new WeakMap<object, { playAt: number; pauseAt: number }>();
+const ytWatch = new WeakMap<object, { playAt: number; pauseAt: number; stuckAt: number; recoverAt: number }>();
 
 export function syncYouTubeFrame(opts: SyncYtOpts) {
   const { p, source, playback, now, effVol, duration } = opts;
   if (!p || typeof p.getCurrentTime !== 'function') return;
   const ts = Date.now();
   let w = ytWatch.get(p);
-  if (!w) { w = { playAt: 0, pauseAt: 0 }; ytWatch.set(p, w); }
+  if (!w) { w = { playAt: 0, pauseAt: 0, stuckAt: 0, recoverAt: 0 }; ytWatch.set(p, w); }
 
   try { p.setVolume?.(Math.round(effVol * 100)); } catch {}
 
@@ -67,5 +67,16 @@ export function syncYouTubeFrame(opts: SyncYtOpts) {
   } else if (!shouldPlay && state === 1 && ts - w.pauseAt > 900) {
     w.pauseAt = ts;
     opts.suppressEventsUntil.current = ts + 1000; p.pauseVideo?.();
+  }
+
+  if (shouldPlay && (state === -1 || state === 5)) {
+    if (!w.stuckAt) w.stuckAt = ts;
+    else if (ts - w.stuckAt > 4500 && ts - w.recoverAt > 6000) {
+      w.recoverAt = ts; w.stuckAt = 0;
+      const vid = source.playlist?.[opts.currentPlaylistIdxRef.current] || source.id;
+      if (vid && p.loadVideoById) p.loadVideoById({ videoId: vid, startSeconds: Math.max(0, target) });
+    }
+  } else {
+    w.stuckAt = 0;
   }
 }

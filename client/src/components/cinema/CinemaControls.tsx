@@ -13,14 +13,14 @@ interface Props {
   onTogglePlay: () => void; onSeekTo: (pos: number) => void; onJumpPlaylist: (idx: number) => void;
   onToggleMute: () => void; onChangeVolume: (v: number) => void; onToggleFullscreen: () => void;
   drawingActive?: boolean; onToggleDrawing?: () => void;
-  audioBoost?: number; onCycleBoost?: () => void;
+  audioBoost?: number; onCycleBoost?: () => void; onReloadYouTube?: () => void;
 }
 
 export const CinemaControls: React.FC<Props> = ({
   source, playing, currentPos, duration, volume, isFullscreen, bufferedPct, playlistIdx,
   isScrubbing, scrubPos, setIsScrubbing, setScrubPos,
   onTogglePlay, onSeekTo, onJumpPlaylist, onToggleMute, onChangeVolume, onToggleFullscreen,
-  drawingActive, onToggleDrawing, audioBoost, onCycleBoost,
+  drawingActive, onToggleDrawing, audioBoost, onCycleBoost, onReloadYouTube,
 }) => {
   const displayPos = isScrubbing ? scrubPos : currentPos;
 
@@ -73,15 +73,11 @@ export const CinemaControls: React.FC<Props> = ({
         )}
       </div>
 
+      {onReloadYouTube && (
+        <button type="button" className="ctrl-btn" onClick={onReloadYouTube} title="Recargar YouTube si se ve negro">↻</button>
+      )}
       {onToggleDrawing && (
-        <button
-          type="button"
-          className={`ctrl-btn ${drawingActive ? 'ctrl-btn-active' : ''}`}
-          onClick={onToggleDrawing}
-          title={drawingActive ? 'Cerrar pizarra (D)' : 'Dibujar en pantalla (D)'}
-        >
-          ✏️
-        </button>
+        <button type="button" className={`ctrl-btn ${drawingActive ? 'ctrl-btn-active' : ''}`} onClick={onToggleDrawing} title={drawingActive ? 'Cerrar pizarra (D)' : 'Dibujar en pantalla (D)'}>✏️</button>
       )}
 
       <button type="button" className="ctrl-btn ctrl-fs-btn" onClick={onToggleFullscreen} title={isFullscreen ? 'Salir (F)' : 'Pantalla completa (F)'}>

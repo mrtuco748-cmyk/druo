@@ -34,6 +34,14 @@ export function useYouTubePlayer(opts: Opts) {
     if (emit) opts.onEmitSync({ playing: true, position: 0, playlistIndex: nextIdx }, 'playlist-part');
   };
 
+  const reloadYouTube = () => {
+    const p = ytPlayerRef.current, vid = source?.playlist?.[currentPlaylistIdxRef.current] || source?.id;
+    if (!p || !vid || typeof p.loadVideoById !== 'function') return;
+    suppressEventsUntil.current = Date.now() + 1000; lastSeekAtRef.current = Date.now();
+    p.loadVideoById({ videoId: vid, startSeconds: Math.max(0, expectedPosition(playback, serverNow())) });
+    if (playback.playing) { try { p.playVideo?.(); } catch {} }
+  };
+
   useEffect(() => {
     if (source?.kind !== 'youtube' || !source.id) {
       if (ytPlayerRef.current) { try { ytPlayerRef.current.destroy(); } catch {} ytPlayerRef.current = null; }
@@ -50,24 +58,21 @@ export function useYouTubePlayer(opts: Opts) {
       try { ytPlayerRef.current?.destroy(); } catch {}
       ytPlayerRef.current = new YT.Player(ytHostRef.current, {
         videoId: initialVideoId,
-        playerVars: {
-          autoplay: playback.playing ? 1 : 0, controls: 0, rel: 0, modestbranding: 1,
-          playsinline: 1, iv_load_policy: 3, start: Math.floor(expectedPosition(playback, serverNow())),
-        },
+        playerVars: { autoplay: playback.playing ? 1 : 0, controls: 0, rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3, start: Math.floor(expectedPosition(playback, serverNow())) },
         events: {
           onReady: (ev: any) => {
             opts.setDuration(ev.target.getDuration() || 0);
             const target = expectedPosition(playback, serverNow());
-            if (target > 1) ev.target.seekTo(target, true);
-            if (playback.playing) ev.target.playVideo(); else ev.target.pauseVideo();
+            if (playback.playing) { if (target > 1) ev.target.seekTo(target, true); ev.target.playVideo(); }
+            else if (target > 1 && ev.target.cueVideoById) ev.target.cueVideoById({ videoId: initialVideoId, startSeconds: target });
           },
+          onError: () => { setTimeout(() => reloadYouTube(), 1500); },
           onStateChange: (ev: any) => {
             const p = ev.target;
             if (ev.data === YT.PlayerState.BUFFERING) { opts.onEmitBuffering(true); return; }
             if (ev.data === YT.PlayerState.PLAYING || ev.data === YT.PlayerState.PAUSED) opts.onEmitBuffering(false);
             if (ev.data === YT.PlayerState.ENDED && source.playlist && currentPlaylistIdxRef.current + 1 < source.playlist.length) {
-              jumpToPlaylistIndex(currentPlaylistIdxRef.current + 1, true);
-              return;
+              jumpToPlaylistIndex(currentPlaylistIdxRef.current + 1, true); return;
             }
             if (Date.now() < suppressEventsUntil.current) return;
             if (ev.data === YT.PlayerState.PLAYING) {
@@ -84,5 +89,5 @@ export function useYouTubePlayer(opts: Opts) {
     return () => { cancelled = true; };
   }, [source?.kind, source?.listId || source?.id]);
 
-  return { jumpToPlaylistIndex };
+  return { jumpToPlaylistIndex, reloadYouTube };
 }

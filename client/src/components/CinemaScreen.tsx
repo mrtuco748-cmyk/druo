@@ -41,7 +41,7 @@ export const CinemaScreen: React.FC<Props> = (p) => {
   const { resolvedUrl, trackBlobUrl } = useSourceResolver(p);
   const autoplay = useAutoplayUnlock({ ...st, playback: p.playback, onAutoplayBlockedChange: p.onAutoplayBlockedChange });
   const bufferedPct = useHlsPlayer({ ...st, ...p, ...autoplay, resolvedUrl });
-  const { jumpToPlaylistIndex } = useYouTubePlayer({ ...st, ...p });
+  const { jumpToPlaylistIndex, reloadYouTube } = useYouTubePlayer({ ...st, ...p });
 
   useCinemaDucking({ ...st, ...p, resolvedUrl }); useCinemaSyncLoop({ ...st, ...p, ...autoplay, resolvedUrl, jumpToPlaylistIndex });
   useMovieAudioBooster({ videoRef: st.videoRef, audioBoost: st.audioBoost, resolvedUrl });
@@ -88,7 +88,7 @@ export const CinemaScreen: React.FC<Props> = (p) => {
             onJumpPlaylist={(idx) => jumpToPlaylistIndex(idx, true)}
             onToggleMute={actions.toggleMute} onChangeVolume={st.setVolume} onToggleFullscreen={ui.toggleFullscreen}
             drawingActive={p.drawingActive} onToggleDrawing={p.onToggleDrawing}
-            audioBoost={st.audioBoost} onCycleBoost={st.cycleBoost}
+            audioBoost={st.audioBoost} onCycleBoost={st.cycleBoost} onReloadYouTube={p.source.kind === 'youtube' ? reloadYouTube : undefined}
           />
         )}
       </div>
