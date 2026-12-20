@@ -19,9 +19,15 @@ export interface SyncYtOpts {
   jumpToPlaylistIndex: (idx: number, emit?: boolean) => void;
 }
 
+const ytWatch = new WeakMap<object, { playAt: number; pauseAt: number }>();
+
 export function syncYouTubeFrame(opts: SyncYtOpts) {
-  const { p, source, playback, now, effVol, duration, waitOnBuffer, peerBuffering } = opts;
+  const { p, source, playback, now, effVol, duration } = opts;
   if (!p || typeof p.getCurrentTime !== 'function') return;
+  const ts = Date.now();
+  let w = ytWatch.get(p);
+  if (!w) { w = { playAt: 0, pauseAt: 0 }; ytWatch.set(p, w); }
+
   try { p.setVolume?.(Math.round(effVol * 100)); } catch {}
 
   const target = expectedPosition(playback, now);
@@ -29,8 +35,8 @@ export function syncYouTubeFrame(opts: SyncYtOpts) {
     playback.playlistIndex !== opts.currentPlaylistIdxRef.current && source.playlist[playback.playlistIndex]) {
     opts.currentPlaylistIdxRef.current = playback.playlistIndex;
     opts.setPlaylistIdx(playback.playlistIndex);
-    opts.suppressEventsUntil.current = Date.now() + 900;
-    opts.lastSeekAtRef.current = Date.now();
+    opts.suppressEventsUntil.current = ts + 900;
+    opts.lastSeekAtRef.current = ts;
     p.loadVideoById?.({ videoId: source.playlist[playback.playlistIndex], startSeconds: Math.max(0, target) });
     return;
   }
@@ -48,15 +54,18 @@ export function syncYouTubeFrame(opts: SyncYtOpts) {
 
   const state = p.getPlayerState?.();
   if (state === 3) return;
-  if (Math.abs(target - pos) > 3.0 && Date.now() - opts.lastSeekAtRef.current > 3500) {
-    opts.suppressEventsUntil.current = Date.now() + 1000;
-    opts.lastSeekAtRef.current = Date.now();
+  const shouldPlay = playback.playing;
+  const driftThreshold = shouldPlay ? 3.0 : 1.5;
+  if (Math.abs(target - pos) > driftThreshold && ts - opts.lastSeekAtRef.current > 3500) {
+    opts.suppressEventsUntil.current = ts + 1000;
+    opts.lastSeekAtRef.current = ts;
     p.seekTo(target, true);
   }
-  const shouldPlay = playback.playing;
-  if (shouldPlay && state !== 1 && state !== 3) {
-    opts.suppressEventsUntil.current = Date.now() + 1000; p.playVideo?.();
-  } else if (!shouldPlay && state === 1) {
-    opts.suppressEventsUntil.current = Date.now() + 1000; p.pauseVideo?.();
+  if (shouldPlay && state !== 1 && state !== 3 && ts - w.playAt > 1200) {
+    w.playAt = ts;
+    opts.suppressEventsUntil.current = ts + 1000; p.playVideo?.();
+  } else if (!shouldPlay && state === 1 && ts - w.pauseAt > 900) {
+    w.pauseAt = ts;
+    opts.suppressEventsUntil.current = ts + 1000; p.pauseVideo?.();
   }
 }
