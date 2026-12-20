@@ -10,7 +10,7 @@ export async function streamLink(req, res, link, key = '') {
     return;
   }
   const ac = new AbortController();
-  req.on('close', () => ac.abort());
+  res.on('close', () => { if (!res.writableEnded) ac.abort(); });
 
   const attempt = async (fresh) => {
     const url = key ? await signedPlayUrl(key) : await getDirectUrl(link, fresh);
